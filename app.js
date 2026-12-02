@@ -11,7 +11,7 @@ const $ = selector => document.querySelector(selector);
 let currentUser = '';
 let currentRole = 'student';
 
-const MANAGEMENT_EMAIL = 'management@schulio.app';
+const MANAGEMENT_EMAIL = 'babapiroo422@gmail.com';
 
 const roleNames = {
   management: 'Management',
