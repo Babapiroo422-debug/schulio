@@ -6,54 +6,128 @@ const supabase = createClient(
   'sb_publishable_Vidqkcb7XWjIuhe8HnLIlw_zLLvQGV6'
 );
 
-let currentUser = null;
 let currentProfile = null;
 let currentSchool = null;
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 function toast(message) {
-  const element = $('toast');
-  if (!element) {
-    alert(message);
-    return;
-  }
-
-  element.textContent = message;
-  element.classList.add('show');
-  setTimeout(() => element.classList.remove('show'), 3500);
+  const el = $('toast');
+  if (!el) return alert(message);
+  el.textContent = message;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3500);
 }
 
-function showLogin() {
+function showStart() {
   $('login').classList.remove('hidden');
   $('app').classList.add('hidden');
+
+  $('login').innerHTML = `
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-mark">S.</div>
+        <div><b>Schulio</b><small>One platform. Every school.</small></div>
+      </div>
+      <h1>Willkommen bei Schulio</h1>
+      <p class="muted">Deine Schule. Deine Plattform.</p>
+      <button class="primary full" id="openCreate">🏫 Schule erstellen</button>
+      <button class="outline full" id="openLogin">Anmelden</button>
+    </div>
+  `;
+
+  $('openCreate').onclick = showCreateForm;
+  $('openLogin').onclick = showLoginForm;
 }
 
-function showApp() {
-  $('login').classList.add('hidden');
-  $('app').classList.remove('hidden');
+function showCreateForm() {
+  $('login').innerHTML = `
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-mark">S.</div>
+        <div><b>Schulio</b><small>Schulkonto erstellen</small></div>
+      </div>
+
+      <h1>Deine Schule erstellen</h1>
+      <p class="muted">Erstelle deine Schule und dein Schulleiterkonto.</p>
+
+      <h3>Schulinformationen</h3>
+      <label>Schulname
+        <input id="schoolName" placeholder="Gesamtschule Beispiel">
+      </label>
+      <label>Schul-E-Mail
+        <input id="schoolEmail" type="email" placeholder="schule@email.de">
+      </label>
+      <label>Schulkürzel
+        <input id="schoolCode" placeholder="GMS">
+      </label>
+      <label>Stadt
+        <input id="schoolCity" placeholder="Bochum">
+      </label>
+      <label>Bundesland
+        <input id="schoolState" placeholder="NRW">
+      </label>
+
+      <h3>Schulleiterkonto</h3>
+      <label>Vollständiger Name
+        <input id="principalName" placeholder="Vorname Nachname">
+      </label>
+      <label>Login-E-Mail
+        <input id="principalEmail" type="email" placeholder="name@email.de">
+      </label>
+      <label>Passwort
+        <input id="principalPassword" type="password" placeholder="Mindestens 8 Zeichen">
+      </label>
+
+      <button class="primary full" id="createAccountBtn">Schule und Konto erstellen</button>
+      <button class="outline full" id="backStart">Zurück</button>
+    </div>
+  `;
+
+  $('createAccountBtn').onclick = createAccount;
+  $('backStart').onclick = showStart;
 }
 
-$('showSignup').addEventListener('click', () => {
-  $('loginForm').classList.add('hidden');
-  $('signupForm').classList.remove('hidden');
-});
+function showLoginForm() {
+  $('login').innerHTML = `
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-mark">S.</div>
+        <div><b>Schulio</b><small>Willkommen zurück</small></div>
+      </div>
+      <h1>Anmelden</h1>
+      <label>E-Mail
+        <input id="loginEmail" type="email" placeholder="name@email.de">
+      </label>
+      <label>Passwort
+        <input id="loginPassword" type="password" placeholder="Passwort">
+      </label>
+      <button class="primary full" id="loginSubmit">Anmelden</button>
+      <button class="outline full" id="backStart">Zurück</button>
+    </div>
+  `;
 
-$('showLogin').addEventListener('click', () => {
-  $('signupForm').classList.add('hidden');
-  $('loginForm').classList.remove('hidden');
-});
+  $('loginSubmit').onclick = login;
+  $('backStart').onclick = showStart;
+}
 
-$('signupBtn').addEventListener('click', signup);
-$('loginBtn').addEventListener('click', login);
-$('logout').addEventListener('click', logout);
+async function createAccount() {
+  const school = {
+    name: $('schoolName').value.trim(),
+    email: $('schoolEmail').value.trim(),
+    code: $('schoolCode').value.trim(),
+    city: $('schoolCity').value.trim(),
+    state: $('schoolState').value.trim()
+  };
 
-async function signup() {
-  const name = $('signupName').value.trim();
-  const email = $('signupEmail').value.trim();
-  const password = $('signupPassword').value;
+  const fullName = $('principalName').value.trim();
+  const email = $('principalEmail').value.trim();
+  const password = $('principalPassword').value;
 
-  if (!name || !email || !password) {
+  if (
+    !school.name || !school.email || !school.code ||
+    !school.city || !school.state || !fullName || !email || !password
+  ) {
     return toast('Bitte alle Felder ausfüllen.');
   }
 
@@ -61,42 +135,68 @@ async function signup() {
     return toast('Das Passwort muss mindestens 8 Zeichen haben.');
   }
 
-  const button = $('signupBtn');
+  const button = $('createAccountBtn');
   button.disabled = true;
 
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: {
-        full_name: name
-      }
+      data: { full_name: fullName }
     }
   });
 
   button.disabled = false;
 
-  if (error) {
-    return toast(error.message);
+  if (error) return toast(error.message);
+
+  sessionStorage.setItem('pendingSchool', JSON.stringify(school));
+
+  if (!data.session) {
+    toast('Bitte bestätige zuerst deine E-Mail. Danach kannst du dich anmelden.');
+    showLoginForm();
+    return;
   }
 
-  if (data.session) {
-    currentUser = data.user;
+  await finishSchoolCreation();
+}
+
+async function finishSchoolCreation() {
+  const saved = sessionStorage.getItem('pendingSchool');
+  if (!saved) {
     await loadProfile();
-  } else {
-    toast('Bitte bestätige deine E-Mail und melde dich danach an.');
+    return;
   }
+
+  const school = JSON.parse(saved);
+
+  const { data, error } = await supabase.rpc('create_my_school', {
+    p_name: school.name,
+    p_email: school.email,
+    p_school_code: school.code,
+    p_city: school.city,
+    p_bundesland: school.state
+  });
+
+  if (error) {
+    toast('Schule konnte nicht erstellt werden: ' + error.message);
+    return;
+  }
+
+  sessionStorage.removeItem('pendingSchool');
+  toast('Deine Schule wurde erstellt!');
+  await loadProfile();
 }
 
 async function login() {
-  const email = $('email').value.trim();
-  const password = $('password').value;
+  const email = $('loginEmail').value.trim();
+  const password = $('loginPassword').value;
 
   if (!email || !password) {
     return toast('Bitte E-Mail und Passwort eingeben.');
   }
 
-  const button = $('loginBtn');
+  const button = $('loginSubmit');
   button.disabled = true;
 
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -106,27 +206,27 @@ async function login() {
 
   button.disabled = false;
 
-  if (error) {
-    return toast('Anmeldung fehlgeschlagen: ' + error.message);
-  }
+  if (error) return toast('Anmeldung fehlgeschlagen: ' + error.message);
 
-  currentUser = data.user;
-  await loadProfile();
+  if (sessionStorage.getItem('pendingSchool')) {
+    await finishSchoolCreation();
+  } else {
+    await loadProfile();
+  }
 }
 
 async function loadProfile() {
-  const { data: userData } = await supabase.auth.getUser();
+  const { data: authData } = await supabase.auth.getUser();
 
-  if (!userData.user) {
-    return showLogin();
+  if (!authData.user) {
+    showStart();
+    return;
   }
-
-  currentUser = userData.user;
 
   const { data, error } = await supabase
     .from('profiles')
     .select('id, full_name, role, school_id')
-    .eq('id', currentUser.id)
+    .eq('id', authData.user.id)
     .single();
 
   if (error) {
@@ -135,6 +235,7 @@ async function loadProfile() {
   }
 
   currentProfile = data;
+  currentSchool = null;
 
   if (data.school_id) {
     const { data: school, error: schoolError } = await supabase
@@ -145,30 +246,23 @@ async function loadProfile() {
 
     if (schoolError) {
       toast('Schule konnte nicht geladen werden.');
-    } else {
-      currentSchool = school;
+      return;
     }
-  } else {
-    currentSchool = null;
+
+    currentSchool = school;
   }
 
   $('userName').textContent = data.full_name || 'Nutzer';
-  $('userRole').textContent = roleName(data.role);
+  $('userRole').textContent = data.role === 'principal'
+    ? 'Schulleitung'
+    : data.role;
+
   $('schoolLabel').textContent = currentSchool?.name || 'Keine Schule';
 
-  showApp();
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+
   renderPage('overview');
-}
-
-function roleName(role) {
-  const names = {
-    principal: 'Schulleitung',
-    teacher: 'Lehrer',
-    student: 'Schüler',
-    parent: 'Eltern'
-  };
-
-  return names[role] || 'Benutzer';
 }
 
 function renderPage(page) {
@@ -198,25 +292,19 @@ function renderPage(page) {
     $('content').innerHTML = `
       <div class="welcome">
         <h1>Willkommen bei Schulio!</h1>
-        <p>Erstelle deine eigene Schule oder tritt später einer Schule bei.</p>
-        <button class="primary" id="createSchoolOpen">
-          Eigene Schule erstellen
-        </button>
+        <p>Du hast noch keine Schule erstellt.</p>
+        <button class="primary" id="createSchoolNow">Schule erstellen</button>
       </div>
     `;
-
-    $('createSchoolOpen').addEventListener('click', () => {
-      renderPage('schools');
-    });
-
+    $('createSchoolNow').onclick = () => renderPage('schools');
     return;
   }
 
   if (page === 'overview') {
     $('content').innerHTML = `
       <div class="welcome">
-        <h1>Willkommen bei ${escapeHTML(currentProfile.full_name)}!</h1>
-        <p>Deine Schule: ${escapeHTML(currentSchool.name)}</p>
+        <h1>Willkommen, ${escapeHTML(currentProfile.full_name)}!</h1>
+        <p>${escapeHTML(currentSchool.name)}</p>
         <p>EDU Link: <b>${escapeHTML(currentSchool.edu_link)}</b></p>
       </div>
       <div class="dashboard-grid">
@@ -241,9 +329,8 @@ function renderSchoolPage() {
     $('content').innerHTML = `
       <div class="welcome">
         <h1>${escapeHTML(currentSchool.name)}</h1>
-        <p>Deine Schule wurde erstellt.</p>
-        <p><b>EDU Link:</b> ${escapeHTML(currentSchool.edu_link)}</p>
-        <p>Teile diesen EDU Link mit den Mitgliedern deiner Schule.</p>
+        <p>Deine Schule ist eingerichtet.</p>
+        <p>EDU Link: <b>${escapeHTML(currentSchool.edu_link)}</b></p>
       </div>
     `;
     return;
@@ -251,111 +338,43 @@ function renderSchoolPage() {
 
   $('content').innerHTML = `
     <div class="welcome">
-      <h1>Eigene Schule erstellen</h1>
-      <p>Erstelle deine Schule auf Schulio.</p>
-    </div>
-
-    <div class="panel">
-      <label>Schulname
-        <input id="schoolName" placeholder="Gesamtschule Beispiel">
-      </label>
-
-      <label>Schul-E-Mail
-        <input id="schoolEmail" type="email" placeholder="schule@email.de">
-      </label>
-
-      <label>Schulkürzel
-        <input id="schoolCode" placeholder="GMS">
-      </label>
-
-      <label>Stadt
-        <input id="schoolCity" placeholder="Bochum">
-      </label>
-
-      <label>Bundesland
-        <input id="schoolState" placeholder="NRW">
-      </label>
-
-      <button class="primary full" id="saveSchool">
-        Schule erstellen
-      </button>
+      <h1>Schule erstellen</h1>
+      <p>Erstelle dein eigenes Schulkonto über die Startseite.</p>
     </div>
   `;
-
-  $('saveSchool').addEventListener('click', createSchool);
-}
-
-async function createSchool() {
-  if (!currentUser || !currentProfile) {
-    return toast('Bitte zuerst anmelden.');
-  }
-
-  if (currentSchool) {
-    return toast('Du hast bereits eine Schule.');
-  }
-
-  const name = $('schoolName').value.trim();
-  const email = $('schoolEmail').value.trim();
-  const code = $('schoolCode').value.trim();
-  const city = $('schoolCity').value.trim();
-  const state = $('schoolState').value.trim();
-
-  if (!name || !email || !code || !city || !state) {
-    return toast('Bitte alle Felder ausfüllen.');
-  }
-
-  const button = $('saveSchool');
-  button.disabled = true;
-
-  const { data, error } = await supabase.rpc('create_my_school', {
-    p_name: name,
-    p_email: email,
-    p_school_code: code,
-    p_city: city,
-    p_bundesland: state
-  });
-
-  button.disabled = false;
-
-  if (error) {
-    return toast('Fehler: ' + error.message);
-  }
-
-  toast('Deine Schule wurde erstellt!');
-  await loadProfile();
 }
 
 function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, character => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;'
-  })[character]);
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;',
+    '"': '&quot;', "'": '&#039;'
+  })[c]);
 }
 
 async function logout() {
   await supabase.auth.signOut();
-  currentUser = null;
   currentProfile = null;
   currentSchool = null;
-  showLogin();
+  showStart();
 }
 
+$('logout').addEventListener('click', logout);
+
 document.querySelectorAll('.nav-item').forEach(button => {
-  button.addEventListener('click', () => {
-    renderPage(button.dataset.page);
-  });
+  button.addEventListener('click', () => renderPage(button.dataset.page));
 });
 
 async function initialize() {
   const { data } = await supabase.auth.getSession();
 
   if (data.session) {
-    await loadProfile();
+    if (sessionStorage.getItem('pendingSchool')) {
+      await finishSchoolCreation();
+    } else {
+      await loadProfile();
+    }
   } else {
-    showLogin();
+    showStart();
   }
 }
 
