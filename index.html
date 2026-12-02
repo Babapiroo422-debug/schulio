@@ -1,10 +1,9 @@
-
 <!doctype html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#071d2b">
+  <meta name="theme-color" content="#10283b">
   <meta name="description" content="Schulio – One platform. Every school.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -12,85 +11,45 @@
   <title>Schulio</title>
 </head>
 <body>
-
-  <div id="login" class="login-wrap">
-    <div class="login-card">
-      <div class="brand">
-        <div class="brand-mark">S.</div>
-        <div><b>Schulio</b><small>One platform. Every school.</small></div>
-      </div>
-
-      <h1>Willkommen bei Schulio</h1>
-      <p class="muted">Eine Plattform für jede Schule.</p>
-
-      <div id="loginForm">
-        <label>E-Mail
-          <input id="email" type="email" placeholder="name@email.com">
-        </label>
-        <label>Passwort
-          <input id="password" type="password" placeholder="Passwort">
-        </label>
-        <button class="primary full" id="loginBtn">Anmelden</button>
-        <button class="outline full" id="showSignup">Konto erstellen</button>
-      </div>
-
-      <div id="signupForm" class="hidden">
-        <h2>Konto erstellen</h2>
-        <label>Vollständiger Name
-          <input id="signupName" placeholder="Vorname Nachname">
-        </label>
-        <label>E-Mail
-          <input id="signupEmail" type="email" placeholder="name@email.com">
-        </label>
-        <label>Passwort
-          <input id="signupPassword" type="password" placeholder="Mindestens 8 Zeichen">
-        </label>
-        <button class="primary full" id="signupBtn">Registrieren</button>
-        <button class="outline full" id="showLogin">Zurück zum Login</button>
-      </div>
-    </div>
-  </div>
-
+  <div id="login" class="login-wrap"></div>
   <div id="app" class="app hidden">
     <aside class="sidebar">
       <div class="brand side-brand">
         <div class="brand-mark">S.</div>
         <div><b>Schulio</b><small>School platform</small></div>
       </div>
-
       <div class="school-switch">🏫 <span id="schoolLabel">Schulio</span></div>
-      <div class="nav-caption">MENÜ</div>
-
+      <div class="nav-caption">START</div>
       <nav id="nav">
-        <button class="nav-item active" data-page="overview">⌂ <span>Übersicht</span></button>
-        <button class="nav-item" data-page="schools">▦ <span>Meine Schule</span></button>
-        <button class="nav-item" data-page="timetable">▦ <span>Stundenplan</span></button>
-        <button class="nav-item" data-page="tasks">☑ <span>Aufgaben</span></button>
-        <button class="nav-item" data-page="messages">▤ <span>Messenger</span></button>
-        <button class="nav-item" data-page="calendar">▦ <span>Kalender</span></button>
-        <button class="nav-item" data-page="files">▱ <span>Dateien</span></button>
-        <button class="nav-item" data-page="admin">⚙ <span>Verwaltung</span></button>
+        <button class="nav-item active" data-page="overview"><span class="nav-icon">⌂</span><span>Übersicht</span></button>
+        <div class="nav-caption">KOMMUNIKATION</div>
+        <button class="nav-item" data-page="messenger"><span class="nav-icon">▤</span><span>Messenger</span></button>
+        <button class="nav-item" data-page="email"><span class="nav-icon">✉</span><span>E-Mail</span></button>
+        <div class="nav-caption">UNTERRICHT</div>
+        <button class="nav-item" data-page="files"><span class="nav-icon">▱</span><span>Dateien</span></button>
+        <button class="nav-item" data-page="timetable"><span class="nav-icon">▦</span><span>Stundenplan</span></button>
+        <button class="nav-item" data-page="classbook"><span class="nav-icon">▣</span><span>Klassenbuch</span></button>
+        <button class="nav-item" data-page="absences"><span class="nav-icon">◷</span><span>Abwesenheiten</span></button>
+        <div class="nav-caption admin-nav">VERWALTUNG</div>
+        <button class="nav-item admin-nav" data-page="users"><span class="nav-icon">♙</span><span>Benutzer</span></button>
+        <button class="nav-item admin-nav" data-page="roles"><span class="nav-icon">♢</span><span>Rollen &amp; Rechte</span></button>
+        <button class="nav-item admin-nav" data-page="settings"><span class="nav-icon">⚙</span><span>Einstellungen</span></button>
       </nav>
-
       <div class="sidebar-bottom">
         <div class="avatar">S</div>
-        <div class="user-meta">
-          <b id="userName">Nutzer</b>
-          <small id="userRole">Benutzer</small>
-        </div>
-        <button id="logout">↪</button>
+        <div class="user-meta"><b id="userName">Nutzer</b><small id="userRole">Benutzer</small></div>
+        <button id="logout" aria-label="Abmelden">↪</button>
       </div>
     </aside>
-
     <main class="main">
       <header class="topbar">
         <div><span class="muted">Schulio</span><span class="slash">/</span><b id="pageTitle">Übersicht</b></div>
+        <div class="top-actions"><span class="status-dot"></span><span>Schul-Arbeitsplatz</span></div>
       </header>
       <section id="content" class="content"></section>
     </main>
   </div>
-
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="app.js"></script>
 </body>
 </html>
