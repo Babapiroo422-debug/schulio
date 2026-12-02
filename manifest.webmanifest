@@ -1,0 +1,16 @@
+{
+  "name": "Schulio",
+  "short_name": "Schulio",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#f4f7fa",
+  "theme_color": "#071d2b",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

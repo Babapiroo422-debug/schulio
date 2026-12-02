@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071d2b"><meta name="description" content="Schulio – One platform. Every school.">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css"><title>Schulio</title>
+</head>
+<body>
+  <div id="login" class="login-wrap">
+    <div class="login-card">
+      <div class="brand"><div class="brand-mark">S.</div><div><b>Schulio</b><small>One platform. Every school.</small></div></div>
+      <h1>Willkommen zurück</h1><p class="muted">Melde dich bei deiner Schulio-Plattform an.</p>
+      <label>E-Mail-Adresse<input id="email" type="email" placeholder="name@schule.de"></label>
+      <label>Passwort<input id="password" type="password" placeholder="Dein Passwort"></label>
+      <button class="primary full" id="loginBtn">Anmelden</button>
+      <div class="or">ODER</div>
+      <button class="outline full" id="applyBtn">Eine Schule registrieren</button>
+      <p class="tiny muted">Demo-Version: Anmeldung und Anträge werden lokal in diesem Browser gespeichert.</p>
+    </div>
+  </div>
+
+  <div id="application" class="modal hidden">
+    <div class="modal-card">
+      <button class="close" id="closeApply">×</button><div class="eyebrow">SCHULREGISTRIERUNG</div>
+      <h2>Deine Schule bei Schulio anmelden</h2>
+      <p class="muted">Der Antrag wird zuerst vom Schulio-Management geprüft.</p>
+      <form id="schoolForm">
+        <label>Schulname<input required id="schoolName" placeholder="z. B. Muster-Gymnasium"></label>
+        <div class="two">
+          <label>Schulart<select id="schoolType"><option>Gymnasium</option><option>Gesamtschule</option><option>Realschule</option><option>Grundschule</option><option>Berufskolleg</option><option>Sonstige</option></select></label>
+          <label>Land<select id="country"><option>Deutschland</option><option>Österreich</option><option>Schweiz</option><option>Sonstiges</option></select></label>
+        </div>
+        <label>Adresse<input required id="schoolAddress" placeholder="Straße, PLZ, Ort"></label>
+        <label>Name der Schulleitung<input required id="director" placeholder="Vor- und Nachname"></label>
+        <label>Kontakt-E-Mail<input required id="contact" type="email" placeholder="kontakt@schule.de"></label>
+        <label>Nachricht (optional)<textarea id="note" rows="3" placeholder="Weitere Informationen ..."></textarea></label>
+        <button class="primary full" type="submit">Antrag einreichen</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand side-brand"><div class="brand-mark">S.</div><div><b>Schulio</b><small>School platform</small></div></div>
+      <div class="school-switch">🏫 <span id="schoolLabel">Meine Schule</span><span class="chevron">⌄</span></div>
+      <div class="nav-caption">MENÜ</div>
+      <nav id="nav">
+        <button class="nav-item active" data-page="overview">⌂ <span>Übersicht</span></button>
+        <button class="nav-item" data-page="timetable">▦ <span>Stundenplan</span></button>
+        <button class="nav-item" data-page="tasks">☑ <span>Aufgaben</span></button>
+        <button class="nav-item" data-page="messages">▤ <span>Messenger</span></button>
+        <button class="nav-item" data-page="calendar">▦ <span>Kalender</span></button>
+        <button class="nav-item" data-page="files">▱ <span>Dateien</span></button>
+        <button class="nav-item" data-page="email">✉ <span>E-Mail</span></button>
+        <button class="nav-item" data-page="classbook">▣ <span>Klassenbuch</span></button>
+        <button class="nav-item" data-page="absence">◷ <span>Abwesenheiten</span></button>
+        <button class="nav-item" data-page="admin">⚙ <span>Verwaltung</span></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="avatar">I</div><div class="user-meta"><b id="userName">Ibrahim</b><small id="userRole">Schüler</small></div><button id="logout" title="Abmelden">↪</button></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div><span class="muted">Schulio</span><span class="slash">/</span><b id="pageTitle">Übersicht</b></div><div class="top-actions"><span class="status-dot"></span><span>System bereit</span><button class="icon-btn">?</button></div></header>
+      <section id="content" class="content"></section>
+    </main>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script src="app.js"></script>
+</body></html>
