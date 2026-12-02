@@ -1,204 +1,111 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101d35">
-
-  <title>Schulio – One platform. Every school.</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071d2b">
+  <meta name="description" content="Schulio – One platform. Every school.">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Schulio</title>
 </head>
-
 <body>
 
-  <div id="toast" class="toast"></div>
-
-  <!-- LOGIN -->
-  <section id="login" class="auth-page">
-
-    <div class="auth-brand">
-      <div class="brand-icon">S</div>
-      <span>schulio</span>
-    </div>
-
-    <div class="auth-card">
-
-      <div class="auth-heading">
-        <span class="eyebrow">WELCOME TO SCHULIO</span>
-        <h1>One platform.<br>Every school.</h1>
-        <p>Deine Schule. Alles an einem Ort.</p>
+  <div id="login" class="login-wrap">
+    <div class="login-card">
+      <div class="brand">
+        <div class="brand-mark">S.</div>
+        <div><b>Schulio</b><small>One platform. Every school.</small></div>
       </div>
 
-      <div class="auth-form">
+      <h1>Willkommen zurück</h1>
+      <p class="muted">Melde dich bei deiner Schulio-Plattform an.</p>
 
-        <label id="nameField" class="hidden">
-          Vollständiger Name
-          <input
-            id="fullName"
-            type="text"
-            autocomplete="name"
-            placeholder="Vor- und Nachname">
-        </label>
+      <label id="nameField" class="hidden">
+        Vollständiger Name
+        <input id="fullName" type="text" autocomplete="name" placeholder="Vor- und Nachname">
+      </label>
 
-        <label>
-          E-Mail-Adresse
-          <input
-            id="email"
-            type="email"
-            autocomplete="email"
-            placeholder="name@schule.de">
-        </label>
+      <label>
+        E-Mail-Adresse
+        <input id="email" type="email" autocomplete="email" placeholder="name@schule.de">
+      </label>
 
-        <label>
-          Passwort
-          <input
-            id="password"
-            type="password"
-            autocomplete="current-password"
-            placeholder="Mindestens 8 Zeichen">
-        </label>
+      <label>
+        Passwort
+        <input id="password" type="password" autocomplete="current-password" placeholder="Dein Passwort">
+      </label>
 
-        <button class="primary full" id="loginBtn">
-          Anmelden
-        </button>
+      <button class="primary full" id="loginBtn">Anmelden</button>
+      <button class="primary full hidden" id="signupBtn">Konto erstellen</button>
+      <button class="outline full" id="switchAuthBtn" type="button">Noch kein Konto? Registrieren</button>
 
-        <button class="primary full hidden" id="signupBtn">
-          Konto erstellen
-        </button>
-
-        <button class="outline full" id="switchAuthBtn" type="button">
-          Noch kein Konto? Registrieren
-        </button>
-
-      </div>
-
-      <p class="auth-footer">
-        Mit Schulio wird Schule einfacher.
-      </p>
-
+      <div class="or">SCHULIO</div>
+      <p class="tiny muted">One platform. Every school.</p>
     </div>
+  </div>
 
-    <div class="auth-bottom">
-      SCHULIO © 2026
-    </div>
-
-  </section>
-
-
-  <!-- MAIN APP -->
-  <section id="app" class="app hidden">
-
+  <div id="app" class="app hidden">
     <aside class="sidebar">
 
-      <div class="sidebar-brand">
-        <div class="brand-icon">S</div>
-        <span>schulio</span>
+      <div class="brand side-brand">
+        <div class="brand-mark">S.</div>
+        <div><b>Schulio</b><small>School platform</small></div>
       </div>
 
-      <div class="school-label">
-        SCHOOL PLATFORM
+      <div class="school-switch">
+        🏫 <span id="schoolLabel">Meine Schule</span>
+        <span class="chevron">⌄</span>
       </div>
 
-      <nav id="nav" class="navigation">
+      <div class="nav-caption">MENÜ</div>
 
-        <button class="nav-item active" data-page="overview">
-          <span>⌂</span> Übersicht
-        </button>
-
-        <button class="nav-item" data-page="timetable">
-          <span>▦</span> Stundenplan
-        </button>
-
-        <button class="nav-item" data-page="tasks">
-          <span>✓</span> Aufgaben
-        </button>
-
-        <button class="nav-item" data-page="messages">
-          <span>✉</span> Messenger
-        </button>
-
-        <button class="nav-item" data-page="calendar">
-          <span>▣</span> Kalender
-        </button>
-
-        <button class="nav-item" data-page="files">
-          <span>▤</span> Dateien
-        </button>
-
-        <button class="nav-item" data-page="email">
-          <span>＠</span> E-Mail
-        </button>
-
-        <div class="sidebar-divider"></div>
-
-        <div class="school-label">
-          SCHULE
-        </div>
-
-        <button class="nav-item" data-page="classbook">
-          <span>▧</span> Klassenbuch
-        </button>
-
-        <button class="nav-item" data-page="absence">
-          <span>◷</span> Abwesenheiten
-        </button>
-
-        <button class="nav-item" data-page="admin">
-          <span>⚙</span> Verwaltung
-        </button>
-
+      <nav id="nav">
+        <button class="nav-item active" data-page="overview">⌂ <span>Übersicht</span></button>
+        <button class="nav-item" data-page="timetable">▦ <span>Stundenplan</span></button>
+        <button class="nav-item" data-page="tasks">☑ <span>Aufgaben</span></button>
+        <button class="nav-item" data-page="messages">▤ <span>Messenger</span></button>
+        <button class="nav-item" data-page="calendar">▦ <span>Kalender</span></button>
+        <button class="nav-item" data-page="files">▱ <span>Dateien</span></button>
+        <button class="nav-item" data-page="email">✉ <span>E-Mail</span></button>
+        <button class="nav-item" data-page="classbook">▣ <span>Klassenbuch</span></button>
+        <button class="nav-item" data-page="absence">◷ <span>Abwesenheiten</span></button>
+        <button class="nav-item" data-page="admin">⚙ <span>Verwaltung</span></button>
       </nav>
 
       <div class="sidebar-bottom">
-        <div class="user-card">
-          <div class="user-avatar">S</div>
-          <div class="user-info">
-            <strong id="userName">Nutzer</strong>
-            <small id="userRole">Schüler</small>
-          </div>
-          <button id="logout" title="Abmelden">↪</button>
+        <div class="avatar">I</div>
+        <div class="user-meta">
+          <b id="userName">Nutzer</b>
+          <small id="userRole">Schüler</small>
         </div>
+        <button id="logout" title="Abmelden">↪</button>
       </div>
 
     </aside>
 
-
-    <main class="main-content">
-
+    <main class="main">
       <header class="topbar">
         <div>
-          <div class="topbar-label">SCHULIO WORKSPACE</div>
-          <h2 id="pageTitle">Übersicht</h2>
+          <span class="muted">Schulio</span>
+          <span class="slash">/</span>
+          <b id="pageTitle">Übersicht</b>
         </div>
-
-        <div class="topbar-right">
-          <div class="status-indicator"></div>
-          <span>Online</span>
+        <div class="top-actions">
+          <span class="status-dot"></span>
+          <span>System bereit</span>
+          <button class="icon-btn">?</button>
         </div>
       </header>
 
-      <section id="content" class="content">
-
-        <div class="welcome">
-          <h1>Willkommen bei Schulio</h1>
-          <p>Deine Schule. Alles an einem Ort.</p>
-        </div>
-
-      </section>
-
+      <section id="content" class="content"></section>
     </main>
+  </div>
 
-  </section>
-
+  <div id="toast" class="toast"></div>
 
   <script type="module" src="app.js"></script>
-
 </body>
 </html>
