@@ -17,59 +17,37 @@
     <div class="login-card">
       <div class="brand">
         <div class="brand-mark">S.</div>
-        <div>
-          <b>Schulio</b>
-          <small>One platform. Every school.</small>
-        </div>
+        <div><b>Schulio</b><small>One platform. Every school.</small></div>
       </div>
 
       <h1>Willkommen bei Schulio</h1>
-      <p class="muted">Gib den EDU Link deiner Schule ein.</p>
+      <p class="muted">Eine Plattform für jede Schule.</p>
 
-      <label>
-        EDU Link
-        <input id="eduLink" placeholder="GMS.schulen-Bochum.NRW">
-      </label>
-
-      <button class="primary full" id="schoolBtn">Weiter</button>
-
-      <div id="userLogin" class="hidden">
-        <label>
-          Benutzername
-          <input id="username" placeholder="Name.Surname">
+      <div id="loginForm">
+        <label>E-Mail
+          <input id="email" type="email" placeholder="name@email.com">
         </label>
-
-        <label>
-          Passwort
+        <label>Passwort
           <input id="password" type="password" placeholder="Passwort">
         </label>
-
         <button class="primary full" id="loginBtn">Anmelden</button>
-        <button class="outline full" id="backBtn">Zurück</button>
+        <button class="outline full" id="showSignup">Konto erstellen</button>
       </div>
 
-      <div class="or">ODER</div>
-      <button class="outline full" id="managementBtn">Management Login</button>
-    </div>
-  </div>
-
-  <div id="managementLogin" class="login-wrap hidden">
-    <div class="login-card">
-      <div class="brand">
-        <div class="brand-mark">S.</div>
-        <div>
-          <b>Schulio Management</b>
-          <small>Platform Administration</small>
-        </div>
+      <div id="signupForm" class="hidden">
+        <h2>Konto erstellen</h2>
+        <label>Vollständiger Name
+          <input id="signupName" placeholder="Vorname Nachname">
+        </label>
+        <label>E-Mail
+          <input id="signupEmail" type="email" placeholder="name@email.com">
+        </label>
+        <label>Passwort
+          <input id="signupPassword" type="password" placeholder="Mindestens 8 Zeichen">
+        </label>
+        <button class="primary full" id="signupBtn">Registrieren</button>
+        <button class="outline full" id="showLogin">Zurück zum Login</button>
       </div>
-
-      <h1>Management Login</h1>
-      <label>
-        Management Passwort
-        <input id="managementPassword" type="password">
-      </label>
-      <button class="primary full" id="managementLoginBtn">Anmelden</button>
-      <button class="outline full" id="managementBackBtn">Zurück</button>
     </div>
   </div>
 
@@ -80,14 +58,12 @@
         <div><b>Schulio</b><small>School platform</small></div>
       </div>
 
-      <div class="school-switch">
-        🏫 <span id="schoolLabel">Schulio</span>
-      </div>
-
+      <div class="school-switch">🏫 <span id="schoolLabel">Schulio</span></div>
       <div class="nav-caption">MENÜ</div>
+
       <nav id="nav">
         <button class="nav-item active" data-page="overview">⌂ <span>Übersicht</span></button>
-        <button class="nav-item" data-page="schools">▦ <span>Schulen</span></button>
+        <button class="nav-item" data-page="schools">▦ <span>Meine Schule</span></button>
         <button class="nav-item" data-page="timetable">▦ <span>Stundenplan</span></button>
         <button class="nav-item" data-page="tasks">☑ <span>Aufgaben</span></button>
         <button class="nav-item" data-page="messages">▤ <span>Messenger</span></button>
@@ -100,7 +76,7 @@
         <div class="avatar">S</div>
         <div class="user-meta">
           <b id="userName">Nutzer</b>
-          <small id="userRole">Management</small>
+          <small id="userRole">Benutzer</small>
         </div>
         <button id="logout">↪</button>
       </div>
@@ -108,11 +84,7 @@
 
     <main class="main">
       <header class="topbar">
-        <div>
-          <span class="muted">Schulio</span>
-          <span class="slash">/</span>
-          <b id="pageTitle">Übersicht</b>
-        </div>
+        <div><span class="muted">Schulio</span><span class="slash">/</span><b id="pageTitle">Übersicht</b></div>
       </header>
       <section id="content" class="content"></section>
     </main>
