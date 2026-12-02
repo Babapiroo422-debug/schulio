@@ -1,4 +1,4 @@
-const CACHE = 'schulio-shell-v2';
+const CACHE = 'schulio-shell-v3';
 const ASSETS = ['./','./index.html','./style.css','./app.js','./manifest.webmanifest','./logo.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
