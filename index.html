@@ -23,45 +23,36 @@
         </div>
       </div>
 
-      <h1>Willkommen zurück</h1>
-      <p class="muted">Melde dich bei deiner Schulio-Plattform an.</p>
-
-      <label id="nameField" class="hidden">
-        Vollständiger Name
-        <input id="fullName" type="text" autocomplete="name" placeholder="Vor- und Nachname">
-      </label>
+      <h1>Willkommen bei Schulio</h1>
+      <p class="muted">Gib den EDU Link deiner Schule ein.</p>
 
       <label>
-        E-Mail-Adresse
-        <input id="email" type="email" autocomplete="email" placeholder="name@schule.de">
+        EDU Link
+        <input id="eduLink" placeholder="GMS.schulen-Bochum.NRW">
       </label>
 
-      <label>
-        Passwort
-        <input id="password" type="password" autocomplete="current-password" placeholder="Dein Passwort">
-      </label>
+      <button class="primary full" id="schoolBtn">Weiter</button>
 
-      <button class="primary full" id="loginBtn">Anmelden</button>
+      <div id="userLogin" class="hidden">
+        <label>
+          Benutzername
+          <input id="username" placeholder="Name.Surname">
+        </label>
 
-      <button class="primary full hidden" id="signupBtn">
-        Konto erstellen
-      </button>
+        <label>
+          Passwort
+          <input id="password" type="password" placeholder="Passwort">
+        </label>
 
-      <button class="outline full" id="switchAuthBtn" type="button">
-        Noch kein Konto? Registrieren
-      </button>
+        <button class="primary full" id="loginBtn">Anmelden</button>
+        <button class="outline full" id="backBtn">Zurück</button>
+      </div>
 
       <div class="or">ODER</div>
-
-      <button class="outline full" id="managementBtn" type="button">
-        Management Login
-      </button>
-
-      <p class="tiny muted">One platform. Every school.</p>
+      <button class="outline full" id="managementBtn">Management Login</button>
     </div>
   </div>
 
-  <!-- MANAGEMENT LOGIN -->
   <div id="managementLogin" class="login-wrap hidden">
     <div class="login-card">
       <div class="brand">
@@ -73,95 +64,61 @@
       </div>
 
       <h1>Management Login</h1>
-      <p class="muted">Melde dich als Plattform-Management an.</p>
-
       <label>
-        Management-Passwort
-        <input
-          id="managementPassword"
-          type="password"
-          autocomplete="current-password"
-          placeholder="Passwort eingeben">
+        Management Passwort
+        <input id="managementPassword" type="password">
       </label>
-
-      <button class="primary full" id="managementLoginBtn">
-        Anmelden
-      </button>
-
-      <button class="outline full" id="backToLoginBtn" type="button">
-        Zurück
-      </button>
+      <button class="primary full" id="managementLoginBtn">Anmelden</button>
+      <button class="outline full" id="managementBackBtn">Zurück</button>
     </div>
   </div>
 
-  <!-- MAIN APP -->
   <div id="app" class="app hidden">
-
     <aside class="sidebar">
-
       <div class="brand side-brand">
         <div class="brand-mark">S.</div>
-        <div>
-          <b>Schulio</b>
-          <small>School platform</small>
-        </div>
+        <div><b>Schulio</b><small>School platform</small></div>
       </div>
 
       <div class="school-switch">
-        🏫 <span id="schoolLabel">Meine Schule</span>
-        <span class="chevron">⌄</span>
+        🏫 <span id="schoolLabel">Schulio</span>
       </div>
 
       <div class="nav-caption">MENÜ</div>
-
       <nav id="nav">
         <button class="nav-item active" data-page="overview">⌂ <span>Übersicht</span></button>
+        <button class="nav-item" data-page="schools">▦ <span>Schulen</span></button>
         <button class="nav-item" data-page="timetable">▦ <span>Stundenplan</span></button>
         <button class="nav-item" data-page="tasks">☑ <span>Aufgaben</span></button>
         <button class="nav-item" data-page="messages">▤ <span>Messenger</span></button>
         <button class="nav-item" data-page="calendar">▦ <span>Kalender</span></button>
         <button class="nav-item" data-page="files">▱ <span>Dateien</span></button>
-        <button class="nav-item" data-page="email">✉ <span>E-Mail</span></button>
-        <button class="nav-item" data-page="classbook">▣ <span>Klassenbuch</span></button>
-        <button class="nav-item" data-page="absence">◷ <span>Abwesenheiten</span></button>
         <button class="nav-item" data-page="admin">⚙ <span>Verwaltung</span></button>
       </nav>
 
       <div class="sidebar-bottom">
-        <div class="avatar">I</div>
+        <div class="avatar">S</div>
         <div class="user-meta">
           <b id="userName">Nutzer</b>
-          <small id="userRole">Schüler</small>
+          <small id="userRole">Management</small>
         </div>
-        <button id="logout" title="Abmelden">↪</button>
+        <button id="logout">↪</button>
       </div>
-
     </aside>
 
     <main class="main">
-
       <header class="topbar">
         <div>
           <span class="muted">Schulio</span>
           <span class="slash">/</span>
           <b id="pageTitle">Übersicht</b>
         </div>
-
-        <div class="top-actions">
-          <span class="status-dot"></span>
-          <span>System bereit</span>
-          <button class="icon-btn">?</button>
-        </div>
       </header>
-
       <section id="content" class="content"></section>
-
     </main>
   </div>
 
   <div id="toast" class="toast"></div>
-
   <script type="module" src="app.js"></script>
-
 </body>
 </html>
