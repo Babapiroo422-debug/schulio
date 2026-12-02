@@ -1,21 +1,228 @@
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const store={get:k=>JSON.parse(localStorage.getItem('schulio_'+k)||'null'),set:(k,v)=>localStorage.setItem('schulio_'+k,JSON.stringify(v))};
-let currentRole='Schüler', currentUser='Ibrahim';
-const initialApps=store('applications')||[];
-function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600)}
-function openApp(){ $('#application').classList.remove('hidden') }
-$('#applyBtn').onclick=openApp;$('#closeApply').onclick=()=>$('#application').classList.add('hidden');
-$('#schoolForm').onsubmit=e=>{e.preventDefault();const a={id:Date.now(),name:$('#schoolName').value,type:$('#schoolType').value,country:$('#country').value,address:$('#schoolAddress').value,director:$('#director').value,contact:$('#contact').value,note:$('#note').value,status:'In Prüfung',created:new Date().toLocaleDateString('de-DE')};const list=store('applications')||[];list.push(a);store('applications',list);e.target.reset();$('#application').classList.add('hidden');toast('Antrag wurde eingereicht.');};
-$('#loginBtn').onclick=()=>{const email=$('#email').value.trim();if(!email||!$('#password').value){toast('Bitte E-Mail und Passwort eingeben.');return}currentUser=email.split('@')[0];currentRole=email.toLowerCase().includes('admin')?'Management':email.toLowerCase().includes('lehrer')?'Lehrer':'Schüler';start()};
-function start(){ $('#login').classList.add('hidden');$('#app').classList.remove('hidden');$('#userName').textContent=currentUser;$('#userRole').textContent=currentRole;render('overview')}
-$('#logout').onclick=()=>{$('#app').classList.add('hidden');$('#login').classList.remove('hidden')};
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b)render(b.dataset.page)});
-const titles={overview:'Übersicht',timetable:'Stundenplan',tasks:'Aufgaben',messages:'Messenger',calendar:'Kalender',files:'Dateien',email:'E-Mail',classbook:'Klassenbuch',absence:'Abwesenheiten',admin:'Verwaltung'};
-function render(page){$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('#pageTitle').textContent=titles[page]||'Übersicht';const c=$('#content');if(page==='overview'){c.innerHTML=`<div class="welcome"><div><div class="eyebrow">DEIN SCHULALLTAG, AN EINEM ORT</div><h1>Hallo ${escapeHtml(currentUser)} 👋</h1><p>Hier ist deine aktuelle Schulübersicht.</p></div><div class="date-chip">${new Date().toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}</div></div><div class="stats"><div class="stat"><span class="label">Offene Aufgaben</span><strong>—</strong><small>Deine Aufgaben im Blick</small></div><div class="stat"><span class="label">Heutige Stunden</span><strong>—</strong><small>Stundenplan wird verbunden</small></div><div class="stat"><span class="label">Nachrichten</span><strong>0</strong><small>Keine neuen Nachrichten</small></div><div class="stat"><span class="label">Abwesenheiten</span><strong>0</strong><small>Aktueller Überblick</small></div></div><div class="dashboard-grid"><div class="panel"><h3>Dein Tag</h3><div class="empty">Noch kein Stundenplan hinterlegt.</div></div><div class="panel"><h3>Mitteilungen</h3><div class="empty">Du bist auf dem neuesten Stand.</div></div></div><div style="height:16px"></div><div class="panel"><h3>Schnellzugriff</h3><div class="quick-grid">${[['▦','Stundenplan','timetable'],['☑','Aufgaben','tasks'],['▤','Messenger','messages'],['▱','Dateien','files'],['✉','E-Mail','email'],['▣','Klassenbuch','classbook']].map(x=>`<button class="module-card" data-go="${x[2]}"><span class="symbol">${x[0]}</span><b>${x[1]}</b><small>Modul öffnen</small></button>`).join('')}</div></div>`;$$('[data-go]').forEach(b=>b.onclick=()=>render(b.dataset.go));return}
-if(page==='admin'){const apps=store('applications')||[];c.innerHTML=`<div class="page-head"><div><h1>Verwaltung</h1><p>Schulanträge und Plattformverwaltung</p></div></div><div class="panel"><h3>Eingegangene Schulanträge</h3>${apps.length?`<table class="table"><thead><tr><th>Schule</th><th>Schulart</th><th>Datum</th><th>Status</th><th>Aktionen</th></tr></thead><tbody>${apps.map(a=>`<tr><td><b>${escapeHtml(a.name)}</b><br><span class="muted">${escapeHtml(a.contact)}</span></td><td>${escapeHtml(a.type)}</td><td>${a.created}</td><td><span class="pill ${a.status==='Akzeptiert'?'ok':''}">${a.status}</span></td><td><div class="actions"><button class="small-btn" data-action="Akzeptiert" data-id="${a.id}">Akzeptieren</button><button class="small-btn" data-action="Abgelehnt" data-id="${a.id}">Ablehnen</button></div></td></tr>`).join('')}</tbody></table>`:'<div class="empty">Noch keine Schulanträge vorhanden.</div>'}</div><p class="muted" style="font-size:11px;margin-top:12px">Hinweis: Dies ist eine lokale Demo. Management-Aktionen sind noch nicht serverseitig geschützt.</p>`;$$('[data-action]').forEach(b=>b.onclick=()=>{const list=store('applications')||[];const a=list.find(x=>x.id==b.dataset.id);if(a){a.status=b.dataset.action;store('applications',list);render('admin');toast('Antragsstatus aktualisiert.')}});return}
-const descriptions={timetable:'Dein persönlicher Stunden- und Vertretungsplan.',tasks:'Aufgaben ansehen und später bearbeiten.',messages:'Nachrichten und Klassenräume.',calendar:'Schultermine und Veranstaltungen.',files:'Deine persönlichen und schulischen Dateien.',email:'Schulische E-Mails.',classbook:'Unterricht, Inhalte und Einträge.',absence:'Abwesenheiten und Entschuldigungen.'};
-c.innerHTML=`<div class="page-head"><div><h1>${titles[page]}</h1><p>${descriptions[page]||''}</p></div></div><div class="panel"><div class="empty">Dieses Modul wird im nächsten Entwicklungsschritt eingerichtet.<br><br><b>${titles[page]}</b> wird Teil deiner Schulio-Plattform sein.</div></div>`;
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const supabase = createClient(
+  'https://rjwqohjacgtagepvnrnc.supabase.co',
+  'sb_publishable_Vidqkcb7XWjIuhe8HnLIlw_zLLvQGV6'
+);
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+let currentUser = '';
+let currentRole = 'student';
+
+function toast(message) {
+  const el = $('#toast');
+  el.textContent = message;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// Kayıt ve giriş modu
+let authMode = 'login';
+
+$('#switchAuthBtn').onclick = () => {
+  authMode = authMode === 'login' ? 'signup' : 'login';
+
+  $('#nameField').classList.toggle('hidden', authMode !== 'signup');
+  $('#loginBtn').classList.toggle('hidden', authMode !== 'login');
+  $('#signupBtn').classList.toggle('hidden', authMode !== 'signup');
+
+  $('#switchAuthBtn').textContent =
+    authMode === 'login'
+      ? 'Noch kein Konto? Registrieren'
+      : 'Du hast schon ein Konto? Anmelden';
+};
+
+// Gerçek giriş
+$('#loginBtn').onclick = async () => {
+  const email = $('#email').value.trim();
+  const password = $('#password').value;
+
+  if (!email || !password) {
+    toast('Bitte E-Mail und Passwort eingeben.');
+    return;
+  }
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    toast(error.message);
+    return;
+  }
+
+  await loadProfile();
+};
+
+// Gerçek kayıt
+$('#signupBtn').onclick = async () => {
+  const fullName = $('#fullName').value.trim();
+  const email = $('#email').value.trim();
+  const password = $('#password').value;
+
+  if (!fullName || !email || !password) {
+    toast('Bitte alle Felder ausfüllen.');
+    return;
+  }
+
+  if (password.length < 8) {
+    toast('Passwort muss mindestens 8 Zeichen haben.');
+    return;
+  }
+
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { full_name: fullName }
+    }
+  });
+
+  if (error) {
+    toast(error.message);
+    return;
+  }
+
+  if (data.session) {
+    toast('Konto erfolgreich erstellt!');
+    await loadProfile();
+  } else {
+    toast('Bitte bestätige deine E-Mail-Adresse.');
+  }
+};
+
+// Kullanıcı profilini yükle
+async function loadProfile() {
+  const { data: { user }, error: authError } =
+    await supabase.auth.getUser();
+
+  if (authError || !user) {
+    toast('Anmeldung fehlgeschlagen.');
+    return;
+  }
+
+  const { data: profile, error } = await supabase
+    .from('profiles')
+    .select('full_name, role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  if (error || !profile) {
+    toast('Profil konnte nicht geladen werden.');
+    return;
+  }
+
+  currentUser = profile.full_name || user.email;
+  currentRole = profile.role;
+
+  start();
+}
+
+// Uygulamayı aç
+function start() {
+  $('#login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+
+  $('#userName').textContent = currentUser;
+
+  const roles = {
+    student: 'Schüler',
+    teacher: 'Lehrer',
+    principal: 'Schulleitung',
+    parent: 'Eltern'
+  };
+
+  $('#userRole').textContent = roles[currentRole] || 'Nutzer';
+
+  render('overview');
+}
+
+// Çıkış
+$('#logout').onclick = async () => {
+  await supabase.auth.signOut();
+  $('#app').classList.add('hidden');
+  $('#login').classList.remove('hidden');
+};
+
+// Sayfa başlıkları
+const titles = {
+  overview: 'Übersicht',
+  timetable: 'Stundenplan',
+  tasks: 'Aufgaben',
+  messages: 'Messenger',
+  calendar: 'Kalender',
+  files: 'Dateien',
+  email: 'E-Mail',
+  classbook: 'Klassenbuch',
+  absence: 'Abwesenheiten',
+  admin: 'Verwaltung'
+};
+
+function render(page) {
+  $$('.nav-item').forEach(button => {
+    button.classList.toggle('active', button.dataset.page === page);
+  });
+
+  $('#pageTitle').textContent = titles[page] || 'Übersicht';
+
+  const content = $('#content');
+
+  if (page === 'overview') {
+    content.innerHTML = `
+      <div class="welcome">
+        <div>
+          <div class="eyebrow">SCHULIO</div>
+          <h1>Hallo ${escapeHtml(currentUser)} 👋</h1>
+          <p>Willkommen auf deiner Schulplattform.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Dein Schulio-Dashboard</h3>
+        <div class="empty">
+          Dein persönlicher Schulbereich ist bereit.
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="page-head">
+      <div>
+        <h1>${titles[page] || 'Schulio'}</h1>
+        <p>Dieses Modul wird eingerichtet.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="empty">
+        ${titles[page] || 'Schulio'} kommt bald.
+      </div>
+    </div>
+  `;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+// Menü
+$('#nav').addEventListener('click', event => {
+  const button = event.target.closest('[data-page]');
+  if (button) render(button.dataset.page);
+});
+
+// Önceden giriş yapılmışsa oturumu aç
+(async () => {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session) await loadProfile();
+})();
