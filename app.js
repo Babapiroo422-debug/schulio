@@ -6,400 +6,356 @@ const supabase = createClient(
   'sb_publishable_Vidqkcb7XWjIuhe8HnLIlw_zLLvQGV6'
 );
 
-const $ = s => document.querySelector(s);
-
-let currentUser = '';
-let currentRole = '';
+let currentUser = null;
+let currentProfile = null;
 let currentSchool = null;
 
-const MANAGEMENT_EMAIL = 'babapiroo422@gmail.com';
-
-const roleNames = {
-  management: 'Management',
-  principal: 'Schulleitung',
-  teacher: 'Lehrer',
-  student: 'Schüler',
-  parent: 'Eltern'
-};
+const $ = (id) => document.getElementById(id);
 
 function toast(message) {
-  const el = $('#toast');
-  el.textContent = message;
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 3500);
-}
-
-function show(element) {
-  element.classList.remove('hidden');
-}
-
-function hide(element) {
-  element.classList.add('hidden');
-}
-
-// EDU Link kontrolü
-$('#schoolBtn').addEventListener('click', async () => {
-  const link = $('#eduLink').value.trim().toLowerCase();
-
-  if (!link) {
-    toast('Bitte EDU Link eingeben.');
+  const element = $('toast');
+  if (!element) {
+    alert(message);
     return;
   }
 
-  $('#schoolBtn').disabled = true;
+  element.textContent = message;
+  element.classList.add('show');
+  setTimeout(() => element.classList.remove('show'), 3500);
+}
 
-  try {
-    const { data, error } = await supabase
-      .from('schools')
-      .select('id,name,edu_link,status')
-      .ilike('edu_link', link)
-      .maybeSingle();
+function showLogin() {
+  $('login').classList.remove('hidden');
+  $('app').classList.add('hidden');
+}
 
-    if (error) throw error;
+function showApp() {
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+}
 
-    if (!data || data.status !== 'approved') {
-      toast('Schule nicht gefunden.');
-      return;
-    }
-
-    currentSchool = data;
-    $('#schoolLabel').textContent = data.name;
-    $('#userLogin').classList.remove('hidden');
-    $('#schoolBtn').classList.add('hidden');
-
-    toast('Schule gefunden: ' + data.name);
-  } catch (error) {
-    toast(error.message || 'Fehler beim Suchen der Schule.');
-  } finally {
-    $('#schoolBtn').disabled = false;
-  }
+$('showSignup').addEventListener('click', () => {
+  $('loginForm').classList.add('hidden');
+  $('signupForm').classList.remove('hidden');
 });
 
-// Okul seçim ekranına dön
-$('#backBtn').addEventListener('click', () => {
-  hide($('#userLogin'));
-  show($('#schoolBtn'));
+$('showLogin').addEventListener('click', () => {
+  $('signupForm').classList.add('hidden');
+  $('loginForm').classList.remove('hidden');
 });
 
-// Management ekranı
-$('#managementBtn').addEventListener('click', () => {
-  hide($('#login'));
-  show($('#managementLogin'));
-});
+$('signupBtn').addEventListener('click', signup);
+$('loginBtn').addEventListener('click', login);
+$('logout').addEventListener('click', logout);
 
-$('#managementBackBtn').addEventListener('click', () => {
-  hide($('#managementLogin'));
-  show($('#login'));
-});
+async function signup() {
+  const name = $('signupName').value.trim();
+  const email = $('signupEmail').value.trim();
+  const password = $('signupPassword').value;
 
-// Management giriş
-$('#managementLoginBtn').addEventListener('click', async () => {
-  const password = $('#managementPassword').value;
-
-  if (!password) {
-    toast('Passwort eingeben.');
-    return;
+  if (!name || !email || !password) {
+    return toast('Bitte alle Felder ausfüllen.');
   }
 
-  const button = $('#managementLoginBtn');
+  if (password.length < 8) {
+    return toast('Das Passwort muss mindestens 8 Zeichen haben.');
+  }
+
+  const button = $('signupBtn');
   button.disabled = true;
 
-  try {
-    const { error } = await supabase.auth.signInWithPassword({
-      email: MANAGEMENT_EMAIL,
-      password
-    });
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name: name
+      }
+    }
+  });
 
-    if (error) throw error;
+  button.disabled = false;
 
-    await loadProfile('management');
-  } catch (error) {
-    toast(error.message || 'Management Login fehlgeschlagen.');
-  } finally {
-    button.disabled = false;
-  }
-});
-
-// Normal okul kullanıcısı girişi
-$('#loginBtn').addEventListener('click', async () => {
-  if (!currentSchool) {
-    toast('Bitte zuerst deine Schule auswählen.');
-    return;
+  if (error) {
+    return toast(error.message);
   }
 
-  const username = $('#username').value.trim();
-  const password = $('#password').value;
-
-  if (!username || !password) {
-    toast('Name und Passwort eingeben.');
-    return;
+  if (data.session) {
+    currentUser = data.user;
+    await loadProfile();
+  } else {
+    toast('Bitte bestätige deine E-Mail und melde dich danach an.');
   }
-
-  toast('Der Benutzername-Login benötigt noch die sichere Serverfunktion.');
-});
-
-// Profil yükle
-async function loadProfile(requiredRole = null) {
-  const { data: { user }, error: authError } =
-    await supabase.auth.getUser();
-
-  if (authError || !user) {
-    toast('Anmeldung fehlgeschlagen.');
-    return;
-  }
-
-  const { data: profile, error } = await supabase
-    .from('profiles')
-    .select('full_name,role,school_id')
-    .eq('id', user.id)
-    .maybeSingle();
-
-  if (error || !profile) {
-    toast('Profil konnte nicht geladen werden.');
-    await supabase.auth.signOut();
-    return;
-  }
-
-  if (requiredRole && profile.role !== requiredRole) {
-    toast('Keine Berechtigung.');
-    await supabase.auth.signOut();
-    return;
-  }
-
-  currentUser = profile.full_name || user.email;
-  currentRole = profile.role;
-  openDashboard();
 }
 
-// Dashboard
-function openDashboard() {
-  hide($('#login'));
-  hide($('#managementLogin'));
-  show($('#app'));
+async function login() {
+  const email = $('email').value.trim();
+  const password = $('password').value;
 
-  $('#userName').textContent = currentUser;
-  $('#userRole').textContent = roleNames[currentRole] || currentRole;
+  if (!email || !password) {
+    return toast('Bitte E-Mail und Passwort eingeben.');
+  }
 
+  const button = $('loginBtn');
+  button.disabled = true;
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  button.disabled = false;
+
+  if (error) {
+    return toast('Anmeldung fehlgeschlagen: ' + error.message);
+  }
+
+  currentUser = data.user;
+  await loadProfile();
+}
+
+async function loadProfile() {
+  const { data: userData } = await supabase.auth.getUser();
+
+  if (!userData.user) {
+    return showLogin();
+  }
+
+  currentUser = userData.user;
+
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, full_name, role, school_id')
+    .eq('id', currentUser.id)
+    .single();
+
+  if (error) {
+    toast('Profil konnte nicht geladen werden: ' + error.message);
+    return;
+  }
+
+  currentProfile = data;
+
+  if (data.school_id) {
+    const { data: school, error: schoolError } = await supabase
+      .from('schools')
+      .select('id, name, edu_link')
+      .eq('id', data.school_id)
+      .single();
+
+    if (schoolError) {
+      toast('Schule konnte nicht geladen werden.');
+    } else {
+      currentSchool = school;
+    }
+  } else {
+    currentSchool = null;
+  }
+
+  $('userName').textContent = data.full_name || 'Nutzer';
+  $('userRole').textContent = roleName(data.role);
+  $('schoolLabel').textContent = currentSchool?.name || 'Keine Schule';
+
+  showApp();
   renderPage('overview');
 }
 
-const pages = {
-  overview: 'Übersicht',
-  schools: 'Schulen',
-  timetable: 'Stundenplan',
-  tasks: 'Aufgaben',
-  messages: 'Messenger',
-  calendar: 'Kalender',
-  files: 'Dateien',
-  admin: 'Verwaltung'
-};
+function roleName(role) {
+  const names = {
+    principal: 'Schulleitung',
+    teacher: 'Lehrer',
+    student: 'Schüler',
+    parent: 'Eltern'
+  };
 
-// Sayfa oluşturma
+  return names[role] || 'Benutzer';
+}
+
 function renderPage(page) {
-  $('#pageTitle').textContent = pages[page] || 'Schulio';
-
   document.querySelectorAll('.nav-item').forEach(button => {
     button.classList.toggle('active', button.dataset.page === page);
   });
 
-  if (page === 'schools' && currentRole === 'management') {
-    renderSchools();
+  const titles = {
+    overview: 'Übersicht',
+    schools: 'Meine Schule',
+    timetable: 'Stundenplan',
+    tasks: 'Aufgaben',
+    messages: 'Messenger',
+    calendar: 'Kalender',
+    files: 'Dateien',
+    admin: 'Verwaltung'
+  };
+
+  $('pageTitle').textContent = titles[page] || 'Schulio';
+
+  if (page === 'schools') {
+    renderSchoolPage();
+    return;
+  }
+
+  if (!currentSchool) {
+    $('content').innerHTML = `
+      <div class="welcome">
+        <h1>Willkommen bei Schulio!</h1>
+        <p>Erstelle deine eigene Schule oder tritt später einer Schule bei.</p>
+        <button class="primary" id="createSchoolOpen">
+          Eigene Schule erstellen
+        </button>
+      </div>
+    `;
+
+    $('createSchoolOpen').addEventListener('click', () => {
+      renderPage('schools');
+    });
+
     return;
   }
 
   if (page === 'overview') {
-    $('#content').innerHTML = `
+    $('content').innerHTML = `
       <div class="welcome">
-        <div>
-          <div class="eyebrow">SCHULIO MANAGEMENT</div>
-          <h1>Hallo ${escapeHtml(currentUser)}!</h1>
-          <p>Willkommen bei Schulio.</p>
-        </div>
+        <h1>Willkommen bei ${escapeHTML(currentProfile.full_name)}!</h1>
+        <p>Deine Schule: ${escapeHTML(currentSchool.name)}</p>
+        <p>EDU Link: <b>${escapeHTML(currentSchool.edu_link)}</b></p>
       </div>
-      <div class="panel">
-        <h3>Dein Dashboard</h3>
-        <div class="empty">Wähle links einen Bereich aus.</div>
+      <div class="dashboard-grid">
+        <div class="panel"><h3>Stundenplan</h3><p>Dein Stundenplan erscheint hier.</p></div>
+        <div class="panel"><h3>Aufgaben</h3><p>Deine Aufgaben erscheinen hier.</p></div>
+        <div class="panel"><h3>Nachrichten</h3><p>Deine Nachrichten erscheinen hier.</p></div>
       </div>
     `;
     return;
   }
 
-  $('#content').innerHTML = `
-    <div class="page-head">
-      <div>
-        <h1>${pages[page] || 'Schulio'}</h1>
-        <p>Dieser Bereich wird gerade entwickelt.</p>
-      </div>
-    </div>
-    <div class="panel">
-      <div class="empty">Noch keine Daten vorhanden.</div>
+  $('content').innerHTML = `
+    <div class="welcome">
+      <h1>${titles[page] || 'Schulio'}</h1>
+      <p>Dieser Bereich wird noch eingerichtet.</p>
     </div>
   `;
 }
 
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
+function renderSchoolPage() {
+  if (currentSchool) {
+    $('content').innerHTML = `
+      <div class="welcome">
+        <h1>${escapeHTML(currentSchool.name)}</h1>
+        <p>Deine Schule wurde erstellt.</p>
+        <p><b>EDU Link:</b> ${escapeHTML(currentSchool.edu_link)}</p>
+        <p>Teile diesen EDU Link mit den Mitgliedern deiner Schule.</p>
+      </div>
+    `;
+    return;
+  }
+
+  $('content').innerHTML = `
+    <div class="welcome">
+      <h1>Eigene Schule erstellen</h1>
+      <p>Erstelle deine Schule auf Schulio.</p>
+    </div>
+
+    <div class="panel">
+      <label>Schulname
+        <input id="schoolName" placeholder="Gesamtschule Beispiel">
+      </label>
+
+      <label>Schul-E-Mail
+        <input id="schoolEmail" type="email" placeholder="schule@email.de">
+      </label>
+
+      <label>Schulkürzel
+        <input id="schoolCode" placeholder="GMS">
+      </label>
+
+      <label>Stadt
+        <input id="schoolCity" placeholder="Bochum">
+      </label>
+
+      <label>Bundesland
+        <input id="schoolState" placeholder="NRW">
+      </label>
+
+      <button class="primary full" id="saveSchool">
+        Schule erstellen
+      </button>
+    </div>
+  `;
+
+  $('saveSchool').addEventListener('click', createSchool);
+}
+
+async function createSchool() {
+  if (!currentUser || !currentProfile) {
+    return toast('Bitte zuerst anmelden.');
+  }
+
+  if (currentSchool) {
+    return toast('Du hast bereits eine Schule.');
+  }
+
+  const name = $('schoolName').value.trim();
+  const email = $('schoolEmail').value.trim();
+  const code = $('schoolCode').value.trim();
+  const city = $('schoolCity').value.trim();
+  const state = $('schoolState').value.trim();
+
+  if (!name || !email || !code || !city || !state) {
+    return toast('Bitte alle Felder ausfüllen.');
+  }
+
+  const button = $('saveSchool');
+  button.disabled = true;
+
+  const { data, error } = await supabase.rpc('create_my_school', {
+    p_name: name,
+    p_email: email,
+    p_school_code: code,
+    p_city: city,
+    p_bundesland: state
+  });
+
+  button.disabled = false;
+
+  if (error) {
+    return toast('Fehler: ' + error.message);
+  }
+
+  toast('Deine Schule wurde erstellt!');
+  await loadProfile();
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
     '&': '&amp;',
     '<': '&lt;',
     '>': '&gt;',
     '"': '&quot;',
-    "'": '&#39;'
-  })[char]);
+    "'": '&#039;'
+  })[character]);
 }
 
-// Okul oluşturma
-async function renderSchools() {
-  $('#content').innerHTML = `
-    <div class="page-head">
-      <div>
-        <h1>Schulen</h1>
-        <p>Neue Schule erstellen und verwalten.</p>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h3>Neue Schule erstellen</h3>
-
-      <label>Schulname
-        <input id="newSchoolName" placeholder="Gymnasium Mitte">
-      </label>
-
-      <label>Schul-E-Mail
-        <input id="newSchoolEmail" type="email" placeholder="info@schule.de">
-      </label>
-
-      <label>Schulkürzel
-        <input id="newSchoolCode" placeholder="GMS">
-      </label>
-
-      <label>Stadt
-        <input id="newSchoolCity" placeholder="Bochum">
-      </label>
-
-      <label>Bundesland
-        <input id="newSchoolState" placeholder="NRW">
-      </label>
-
-      <p class="muted">EDU Link Vorschau:</p>
-      <strong id="eduPreview">GMS.schulen-Bochum.NRW</strong>
-
-      <button class="primary full" id="createSchoolBtn">
-        Schule erstellen
-      </button>
-    </div>
-
-    <div class="panel">
-      <h3>Erstellte Schulen</h3>
-      <div id="schoolList">Lade Schulen...</div>
-    </div>
-  `;
-
-  const updatePreview = () => {
-    const code = $('#newSchoolCode').value.trim().toUpperCase() || 'KÜRZEL';
-    const city = $('#newSchoolCity').value.trim() || 'ORT';
-    const state = $('#newSchoolState').value.trim().toUpperCase() || 'BUNDESLAND';
-
-    $('#eduPreview').textContent =
-      `${code}.schulen-${city}.${state}`;
-  };
-
-  ['#newSchoolCode', '#newSchoolCity', '#newSchoolState']
-    .forEach(id => $(id).addEventListener('input', updatePreview));
-
-  $('#createSchoolBtn').addEventListener('click', createSchool);
-  await loadSchools();
-}
-
-async function createSchool() {
-  const values = {
-    p_name: $('#newSchoolName').value.trim(),
-    p_email: $('#newSchoolEmail').value.trim(),
-    p_school_code: $('#newSchoolCode').value.trim(),
-    p_city: $('#newSchoolCity').value.trim(),
-    p_bundesland: $('#newSchoolState').value.trim()
-  };
-
-  if (Object.values(values).some(value => !value)) {
-    toast('Bitte alle Felder ausfüllen.');
-    return;
-  }
-
-  const button = $('#createSchoolBtn');
-  button.disabled = true;
-
-  try {
-    const { data, error } = await supabase.rpc('create_school', values);
-
-    if (error) throw error;
-
-    toast('Schule erfolgreich erstellt: ' + data.edu_link);
-    await loadSchools();
-
-  } catch (error) {
-    toast(error.message || 'Schule konnte nicht erstellt werden.');
-  } finally {
-    button.disabled = false;
-  }
-}
-
-async function loadSchools() {
-  const { data, error } = await supabase
-    .from('schools')
-    .select('name,edu_link,city,bundesland,status,created_at')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    $('#schoolList').textContent = error.message;
-    return;
-  }
-
-  if (!data.length) {
-    $('#schoolList').textContent = 'Noch keine Schulen erstellt.';
-    return;
-  }
-
-  $('#schoolList').innerHTML = data.map(school => `
-    <div class="panel">
-      <b>${escapeHtml(school.name)}</b>
-      <p>${escapeHtml(school.edu_link)}</p>
-      <small>${escapeHtml(school.status)}</small>
-    </div>
-  `).join('');
-}
-
-// Menü
-$('#nav').addEventListener('click', event => {
-  const button = event.target.closest('[data-page]');
-  if (button) renderPage(button.dataset.page);
-});
-
-// Çıkış
-$('#logout').addEventListener('click', async () => {
+async function logout() {
   await supabase.auth.signOut();
-  currentUser = '';
-  currentRole = '';
+  currentUser = null;
+  currentProfile = null;
   currentSchool = null;
+  showLogin();
+}
 
-  hide($('#app'));
-  show($('#login'));
-  hide($('#managementLogin'));
-
-  $('#eduLink').value = '';
-  $('#username').value = '';
-  $('#password').value = '';
-  $('#managementPassword').value = '';
-  hide($('#userLogin'));
-  show($('#schoolBtn'));
-
-  toast('Du wurdest abgemeldet.');
+document.querySelectorAll('.nav-item').forEach(button => {
+  button.addEventListener('click', () => {
+    renderPage(button.dataset.page);
+  });
 });
 
-// Mevcut oturum
 async function initialize() {
-  const { data: { session } } = await supabase.auth.getSession();
+  const { data } = await supabase.auth.getSession();
 
-  if (session) {
+  if (data.session) {
     await loadProfile();
+  } else {
+    showLogin();
   }
 }
 
