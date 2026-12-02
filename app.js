@@ -13,10 +13,13 @@ const $ = id => document.getElementById(id);
 
 function toast(message) {
   const el = $('toast');
-  if (!el) return alert(message);
+  if (!el) {
+    alert(message);
+    return;
+  }
   el.textContent = message;
   el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 3500);
+  setTimeout(() => el.classList.remove('show'), 4000);
 }
 
 function showStart() {
@@ -49,32 +52,39 @@ function showCreateForm() {
       </div>
 
       <h1>Deine Schule erstellen</h1>
-      <p class="muted">Erstelle deine Schule und dein Schulleiterkonto.</p>
 
       <h3>Schulinformationen</h3>
+
       <label>Schulname
         <input id="schoolName" placeholder="Gesamtschule Beispiel">
       </label>
+
       <label>Schul-E-Mail
         <input id="schoolEmail" type="email" placeholder="schule@email.de">
       </label>
+
       <label>Schulkürzel
         <input id="schoolCode" placeholder="GMS">
       </label>
+
       <label>Stadt
         <input id="schoolCity" placeholder="Bochum">
       </label>
+
       <label>Bundesland
         <input id="schoolState" placeholder="NRW">
       </label>
 
       <h3>Schulleiterkonto</h3>
+
       <label>Vollständiger Name
         <input id="principalName" placeholder="Vorname Nachname">
       </label>
+
       <label>Login-E-Mail
         <input id="principalEmail" type="email" placeholder="name@email.de">
       </label>
+
       <label>Passwort
         <input id="principalPassword" type="password" placeholder="Mindestens 8 Zeichen">
       </label>
@@ -95,13 +105,17 @@ function showLoginForm() {
         <div class="brand-mark">S.</div>
         <div><b>Schulio</b><small>Willkommen zurück</small></div>
       </div>
+
       <h1>Anmelden</h1>
+
       <label>E-Mail
         <input id="loginEmail" type="email" placeholder="name@email.de">
       </label>
+
       <label>Passwort
         <input id="loginPassword" type="password" placeholder="Passwort">
       </label>
+
       <button class="primary full" id="loginSubmit">Anmelden</button>
       <button class="outline full" id="backStart">Zurück</button>
     </div>
@@ -148,12 +162,14 @@ async function createAccount() {
 
   button.disabled = false;
 
-  if (error) return toast(error.message);
+  if (error) {
+    return alert('Registrierungsfehler: ' + error.message);
+  }
 
   sessionStorage.setItem('pendingSchool', JSON.stringify(school));
 
   if (!data.session) {
-    toast('Bitte bestätige zuerst deine E-Mail. Danach kannst du dich anmelden.');
+    toast('Konto erstellt. Bitte jetzt anmelden.');
     showLoginForm();
     return;
   }
@@ -163,6 +179,7 @@ async function createAccount() {
 
 async function finishSchoolCreation() {
   const saved = sessionStorage.getItem('pendingSchool');
+
   if (!saved) {
     await loadProfile();
     return;
@@ -179,11 +196,12 @@ async function finishSchoolCreation() {
   });
 
   if (error) {
-    toast('Schule konnte nicht erstellt werden: ' + error.message);
+    alert('Schulfehler: ' + error.message);
     return;
   }
 
   sessionStorage.removeItem('pendingSchool');
+
   toast('Deine Schule wurde erstellt!');
   await loadProfile();
 }
@@ -206,7 +224,10 @@ async function login() {
 
   button.disabled = false;
 
-  if (error) return toast('Anmeldung fehlgeschlagen: ' + error.message);
+  if (error) {
+    alert('Supabase Anmeldefehler: ' + error.message);
+    return;
+  }
 
   if (sessionStorage.getItem('pendingSchool')) {
     await finishSchoolCreation();
@@ -216,9 +237,10 @@ async function login() {
 }
 
 async function loadProfile() {
-  const { data: authData } = await supabase.auth.getUser();
+  const { data: authData, error: authError } = await supabase.auth.getUser();
 
-  if (!authData.user) {
+  if (authError || !authData.user) {
+    alert('Auth Fehler: ' + (authError?.message || 'Kein Benutzer gefunden'));
     showStart();
     return;
   }
@@ -230,7 +252,7 @@ async function loadProfile() {
     .single();
 
   if (error) {
-    toast('Profil konnte nicht geladen werden: ' + error.message);
+    alert('Profil Fehler: ' + error.message);
     return;
   }
 
@@ -245,7 +267,7 @@ async function loadProfile() {
       .single();
 
     if (schoolError) {
-      toast('Schule konnte nicht geladen werden.');
+      alert('Schul-Ladefehler: ' + schoolError.message);
       return;
     }
 
@@ -296,6 +318,7 @@ function renderPage(page) {
         <button class="primary" id="createSchoolNow">Schule erstellen</button>
       </div>
     `;
+
     $('createSchoolNow').onclick = () => renderPage('schools');
     return;
   }
@@ -307,6 +330,7 @@ function renderPage(page) {
         <p>${escapeHTML(currentSchool.name)}</p>
         <p>EDU Link: <b>${escapeHTML(currentSchool.edu_link)}</b></p>
       </div>
+
       <div class="dashboard-grid">
         <div class="panel"><h3>Stundenplan</h3><p>Dein Stundenplan erscheint hier.</p></div>
         <div class="panel"><h3>Aufgaben</h3><p>Deine Aufgaben erscheinen hier.</p></div>
@@ -346,8 +370,11 @@ function renderSchoolPage() {
 
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;',
-    '"': '&quot;', "'": '&#039;'
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
   })[c]);
 }
 
