@@ -8,7 +8,7 @@ const supabase = createClient(
 
 const $ = (selector) => document.querySelector(selector);
 
-let currentUser = null;
+let currentUser = '';
 let currentRole = 'student';
 
 const roleNames = {
@@ -31,6 +31,18 @@ const pageNames = {
   admin: 'Verwaltung'
 };
 
+const descriptions = {
+  timetable: 'Dein persönlicher Stunden- und Vertretungsplan.',
+  tasks: 'Aufgaben ansehen und bearbeiten.',
+  messages: 'Nachrichten und Klassenräume.',
+  calendar: 'Schultermine und Veranstaltungen.',
+  files: 'Deine persönlichen und schulischen Dateien.',
+  email: 'Schulische E-Mails.',
+  classbook: 'Unterricht, Inhalte und Einträge.',
+  absence: 'Abwesenheiten und Entschuldigungen.',
+  admin: 'Verwaltung deiner Schulplattform.'
+};
+
 // Bildirim
 function toast(message) {
   const element = $('#toast');
@@ -45,12 +57,12 @@ function toast(message) {
 
   setTimeout(() => {
     element.classList.remove('show');
-  }, 3500);
+  }, 3000);
 }
 
-// XSS koruması
+// Güvenli metin
 function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;',
     '<': '&lt;',
     '>': '&gt;',
@@ -59,34 +71,26 @@ function escapeHtml(value) {
   })[char]);
 }
 
-// Giriş / kayıt ekranı
+// Giriş / kayıt değiştirme
 let authMode = 'login';
 
 $('#switchAuthBtn').addEventListener('click', () => {
   authMode = authMode === 'login' ? 'signup' : 'login';
 
-  $('#nameField').classList.toggle(
-    'hidden',
-    authMode !== 'signup'
-  );
-
-  $('#loginBtn').classList.toggle(
-    'hidden',
-    authMode !== 'login'
-  );
-
-  $('#signupBtn').classList.toggle(
-    'hidden',
-    authMode !== 'signup'
-  );
+  $('#nameField').classList.toggle('hidden', authMode !== 'signup');
+  $('#loginBtn').classList.toggle('hidden', authMode !== 'login');
+  $('#signupBtn').classList.toggle('hidden', authMode !== 'signup');
 
   $('#switchAuthBtn').textContent =
     authMode === 'login'
       ? 'Noch kein Konto? Registrieren'
       : 'Du hast schon ein Konto? Anmelden';
+
+  $('#password').autocomplete =
+    authMode === 'signup' ? 'new-password' : 'current-password';
 });
 
-// Kullanıcı kaydı
+// Kayıt
 $('#signupBtn').addEventListener('click', async () => {
   const fullName = $('#fullName').value.trim();
   const email = $('#email').value.trim();
@@ -102,34 +106,38 @@ $('#signupBtn').addEventListener('click', async () => {
     return;
   }
 
-  $('#signupBtn').disabled = true;
+  const button = $('#signupBtn');
+  button.disabled = true;
+  button.textContent = 'Bitte warten...';
 
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        full_name: fullName
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName
+        }
       }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      toast('Konto erfolgreich erstellt!');
+      await loadProfile();
+    } else {
+      toast('Bitte bestätige deine E-Mail-Adresse.');
     }
-  });
-
-  $('#signupBtn').disabled = false;
-
-  if (error) {
-    toast(error.message);
-    return;
-  }
-
-  if (data.session) {
-    toast('Konto erfolgreich erstellt!');
-    await loadProfile();
-  } else {
-    toast('Bitte bestätige deine E-Mail-Adresse.');
+  } catch (error) {
+    toast(error.message || 'Registrierung fehlgeschlagen.');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Konto erstellen';
   }
 });
 
-// Kullanıcı girişi
+// Giriş
 $('#loginBtn').addEventListener('click', async () => {
   const email = $('#email').value.trim();
   const password = $('#password').value;
@@ -139,24 +147,28 @@ $('#loginBtn').addEventListener('click', async () => {
     return;
   }
 
-  $('#loginBtn').disabled = true;
+  const button = $('#loginBtn');
+  button.disabled = true;
+  button.textContent = 'Bitte warten...';
 
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
 
-  $('#loginBtn').disabled = false;
+    if (error) throw error;
 
-  if (error) {
-    toast(error.message);
-    return;
+    await loadProfile();
+  } catch (error) {
+    toast(error.message || 'Anmeldung fehlgeschlagen.');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Anmelden';
   }
-
-  await loadProfile();
 });
 
-// Profil bilgilerini yükle
+// Profil laden
 async function loadProfile() {
   const {
     data: { user },
@@ -174,30 +186,121 @@ async function loadProfile() {
     .eq('id', user.id)
     .maybeSingle();
 
-  if (error || !profile) {
-    toast('Profil konnte nicht geladen werden.');
+  if (error) {
+    toast('Profil konnte nicht geladen werden: ' + error.message);
+    return;
+  }
+
+  if (!profile) {
+    toast('Dein Profil wurde nicht gefunden.');
     return;
   }
 
   currentUser = profile.full_name || user.email;
-  currentRole = profile.role;
+  currentRole = profile.role || 'student';
 
   openDashboard();
 }
 
-// Paneli aç
+// Panel aç
 function openDashboard() {
   $('#login').classList.add('hidden');
   $('#app').classList.remove('hidden');
 
   $('#userName').textContent = currentUser;
-  $('#userRole').textContent =
-    roleNames[currentRole] || 'Nutzer';
+  $('#userRole').textContent = roleNames[currentRole] || 'Nutzer';
 
   renderPage('overview');
 }
 
-// Sayfa değiştirme
+// Ana sayfa
+function renderOverview() {
+  const content = $('#content');
+
+  content.innerHTML = `
+    <div class="welcome">
+      <div>
+        <div class="eyebrow">DEIN SCHULALLTAG, AN EINEM ORT</div>
+        <h1>Hallo ${escapeHtml(currentUser)}!</h1>
+        <p>Hier ist deine aktuelle Schulübersicht.</p>
+      </div>
+      <div class="date-chip">
+        ${new Date().toLocaleDateString('de-DE', {
+          weekday: 'long',
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric'
+        })}
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="label">Offene Aufgaben</span>
+        <strong>—</strong>
+        <small>Deine Aufgaben im Blick</small>
+      </div>
+      <div class="stat">
+        <span class="label">Heutige Stunden</span>
+        <strong>—</strong>
+        <small>Stundenplan wird verbunden</small>
+      </div>
+      <div class="stat">
+        <span class="label">Nachrichten</span>
+        <strong>0</strong>
+        <small>Keine neuen Nachrichten</small>
+      </div>
+      <div class="stat">
+        <span class="label">Abwesenheiten</span>
+        <strong>0</strong>
+        <small>Aktueller Überblick</small>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="panel">
+        <h3>Dein Tag</h3>
+        <div class="empty">Noch kein Stundenplan hinterlegt.</div>
+      </div>
+
+      <div class="panel">
+        <h3>Mitteilungen</h3>
+        <div class="empty">Du bist auf dem neuesten Stand.</div>
+      </div>
+    </div>
+
+    <div style="height:16px"></div>
+
+    <div class="panel">
+      <h3>Schnellzugriff</h3>
+
+      <div class="quick-grid">
+        ${[
+          ['▦', 'Stundenplan', 'timetable'],
+          ['☑', 'Aufgaben', 'tasks'],
+          ['▤', 'Messenger', 'messages'],
+          ['▱', 'Dateien', 'files'],
+          ['✉', 'E-Mail', 'email'],
+          ['▣', 'Klassenbuch', 'classbook']
+        ].map(item => `
+          <button class="module-card" data-go="${item[2]}">
+            <span class="symbol">${item[0]}</span>
+            <b>${item[1]}</b>
+            <small>Modul öffnen</small>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  content.querySelectorAll('[data-go]').forEach(button => {
+    button.addEventListener('click', () => {
+      renderPage(button.dataset.go);
+    });
+  });
+}
+
+// Andere sayfalar
 function renderPage(page) {
   if (!pageNames[page]) return;
 
@@ -210,37 +313,25 @@ function renderPage(page) {
 
   $('#pageTitle').textContent = pageNames[page];
 
-  const content = $('#content');
-
   if (page === 'overview') {
-    content.innerHTML = `
-      <div class="welcome">
-        <div>
-          <div class="eyebrow">SCHULIO WORKSPACE</div>
-          <h1>Hallo ${escapeHtml(currentUser)}!</h1>
-          <p>Willkommen zurück auf deiner Schulplattform.</p>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h3>Dein Schulio-Dashboard</h3>
-        <p>Alle wichtigen Bereiche deiner Schule an einem Ort.</p>
-      </div>
-    `;
+    renderOverview();
     return;
   }
 
-  content.innerHTML = `
+  $('#content').innerHTML = `
     <div class="page-head">
       <div>
         <h1>${pageNames[page]}</h1>
-        <p>Willkommen im Bereich ${pageNames[page]}.</p>
+        <p>${descriptions[page] || ''}</p>
       </div>
     </div>
 
     <div class="panel">
-      <h3>${pageNames[page]}</h3>
-      <p>Dieses Modul wird gerade entwickelt.</p>
+      <div class="empty">
+        Dieses Modul wird gerade entwickelt.
+        <br><br>
+        <b>${pageNames[page]}</b> wird Teil deiner Schulio-Plattform sein.
+      </div>
     </div>
   `;
 }
@@ -263,18 +354,20 @@ $('#logout').addEventListener('click', async () => {
     return;
   }
 
-  currentUser = null;
+  currentUser = '';
+  currentRole = 'student';
 
   $('#app').classList.add('hidden');
   $('#login').classList.remove('hidden');
 
   $('#email').value = '';
   $('#password').value = '';
+  $('#fullName').value = '';
 
   toast('Du wurdest abgemeldet.');
 });
 
-// Sayfa açıldığında oturumu kontrol et
+// Sayfa açılışında oturumu kontrol et
 async function initialize() {
   const {
     data: { session },
